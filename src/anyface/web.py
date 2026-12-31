@@ -397,12 +397,15 @@ class WebApp:
     def form_page(self, spec: FunctionSpec, state: FormState | None = None, result_html: str = "") -> Response:
         back = back_header(self.root) if len(self.specs) > 1 else ""
         description = f'<p class="description">{escape(spec.description)}</p>' if spec.description else ""
+        clear_url = f"{escape(self.root)}/" if len(self.specs) == 1 else f"{escape(self.root)}/tool/{quote(spec.name)}"
         body = (
             f"{back}<h1>{escape(title_case(spec.name))}</h1>{description}"
             f'<form class="card" method="post" action="{escape(self.root)}/run/{quote(spec.name)}"'
             ' enctype="multipart/form-data">'
             f"{render_inputs(spec, state or FormState())}"
-            '<button type="submit" data-busy="Running...">Run</button></form>'
+            '<div class="actions">'
+            '<button type="submit" data-busy="Running...">Run</button> '
+            f'<a href="{clear_url}">Clear</a></div></form>'
             f"{result_html}<script>{PAGE_SCRIPT}</script>"
         )
         return self.page(title_case(spec.name), body)

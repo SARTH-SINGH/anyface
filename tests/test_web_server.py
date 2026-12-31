@@ -155,6 +155,24 @@ def test_a_busy_or_slow_server_says_so():
         release.set()
 
 
+def test_clear_link_resets_form_after_run_and_rejected_submit():
+    def greet(name: str, count: int = 1) -> str:
+        return name * count
+
+    with closing(web_app(greet)) as web:
+        # After a successful run the form keeps values, and Clear links back to the empty form.
+        after_run = web.handle_post("/run/greet", FORM, b"name=ada&count=2").body.decode()
+        assert '<a href="/">Clear</a>' in after_run
+        assert 'value="ada"' in after_run
+
+        # After a rejected submit the Clear link is also present and leads to default values.
+        after_bad = web.handle_post("/run/greet", FORM, b"name=ada&count=nope").body.decode()
+        assert '<a href="/">Clear</a>' in after_bad
+
+        fresh = web.handle_get("/").body.decode()
+        assert 'value="ada"' not in fresh
+
+
 def test_login_cookie_is_secure_over_https_and_logout_clears_it():
     def ping():
         pass
